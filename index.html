@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amine Games</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0d1117;color:#fff;min-height:100vh}header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#161b22;border-bottom:1px solid #30363d;position:sticky;top:0;z-index:5}.logo{font-size:21px;font-weight:800;color:#58a6ff}button{border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#30363d;color:#fff;font-size:16px}.hero{text-align:center;padding:42px 16px 28px;background:linear-gradient(135deg,#111827,#172554)}h1{font-size:32px;margin:0 0 10px}p{color:#c9d1d9}.hero input{width:min(650px,92%);padding:14px 18px;border-radius:14px;border:1px solid #30363d;background:#0d1117;color:#fff;font-size:16px;outline:none;margin-top:15px}main{max-width:1100px;margin:auto;padding-bottom:40px}section:not(.hero){padding:22px 16px}h2{font-size:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.card{background:#161b22;border:1px solid #30363d;border-radius:18px;padding:18px;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#58a6ff}.icon{font-size:48px}.card h3{margin:10px 0 6px}.card p{font-size:14px;min-height:36px}.play{width:100%;background:#238636;margin-top:8px;font-weight:700}.game{display:none}.back{margin:18px 0}.gamebox{background:#161b22;border:1px solid #30363d;border-radius:18px;padding:18px;text-align:center}.gamebox canvas{max-width:100%;background:#000;border-radius:12px;touch-action:none}footer{text-align:center;color:#8b949e;padding:30px}.light{background:#f5f7fa;color:#111}.light header,.light .card,.light .gamebox{background:#fff;border-color:#ddd}.light p{color:#555}.light .hero{background:linear-gradient(135deg,#e8f1ff,#eef2ff)}.light .hero input{background:#fff;color:#111;border-color:#ccc}</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎮 Amine Games</div>
+  <button id="theme">☀️</button>
+</header>
+<main>
+  <section class="hero">
+    <h1>أهلاً بك في Amine Games</h1>
+    <p>العب ألعابًا خفيفة وممتعة مباشرة من المتصفح.</p>
+    <input id="search" placeholder="🔎 ابحث عن لعبة...">
+  </section>
+  <section>
+    <h2>الألعاب</h2>
+    <div id="games" class="grid"></div>
+  </section>
+</main>
+<footer>© 2026 Amine Games</footer>
+<script>const games=[
+{id:"snake",name:"Snake",icon:"🐍",desc:"كل الثمار وكبّر الثعبان."},
+{id:"tictactoe",name:"Tic-Tac-Toe",icon:"❌⭕",desc:"واجه الكمبيوتر في لعبة إكس أو."},
+{id:"memory",name:"Memory Cards",icon:"🧠",desc:"اعثر على الأزواج المتطابقة."},
+{id:"aim",name:"Aim Challenge",icon:"🎯",desc:"اضغط على الهدف بأسرع وقت."},
+{id:"breakout",name:"Breakout",icon:"🧱",desc:"اكسر الطوب بالكرة."},
+{id:"space",name:"Space Shooter",icon:"🚀",desc:"دافع عن سفينتك ضد الأعداء."}
+];
+const gamesEl=document.querySelector("#games");
+const search=document.querySelector("#search");
+function render(q=""){gamesEl.innerHTML=games.filter(g=>g.name.toLowerCase().includes(q.toLowerCase())).map(g=>`<div class="card"><div class="icon">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p><button class="play" onclick="openGame('${g.id}')">PLAY ▶</button></div>`).join("")}
+render(); search.oninput=e=>render(e.target.value);
+document.querySelector("#theme").onclick=()=>{document.body.classList.toggle("light");document.querySelector("#theme").textContent=document.body.classList.contains("light")?"🌙":"☀️"};
+
+function openGame(id){
+ document.querySelector("main").innerHTML=`<section><button class="back" onclick="location.reload()">← رجوع للألعاب</button><div class="gamebox"><h2>${games.find(x=>x.id===id).icon} ${games.find(x=>x.id===id).name}</h2><div id="game"></div></div></section>`;
+ ({snake, tictactoe, memory, aim, breakout, space}[id])();
+}
+function snake(){
+const e=document.querySelector("#game");e.innerHTML=`<p id="score">النقاط: 0</p><canvas id="c" width="400" height="400"></canvas><p>استخدم الأسهم أو اسحب بإصبعك.</p>`;
+let c=document.querySelector("#c"),x=c.getContext("2d"),s=20,p=[{x:200,y:200}],d={x:s,y:0},f={x:100,y:100},score=0;
+addEventListener("keydown",e=>{if(e.key==="ArrowUp"&&d.y===0)d={x:0,y:-s};if(e.key==="ArrowDown"&&d.y===0)d={x:0,y:s};if(e.key==="ArrowLeft"&&d.x===0)d={x:-s,y:0};if(e.key==="ArrowRight"&&d.x===0)d={x:s,y:0}});
+setInterval(()=>{let h={x:p[0].x+d.x,y:p[0].y+d.y};if(h.x<0||h.y<0||h.x>=400||h.y>=400||p.some(a=>a.x===h.x&&a.y===h.y)){alert("انتهت اللعبة! نقاطك: "+score);return location.reload()}p.unshift(h);if(h.x===f.x&&h.y===f.y){score++;document.querySelector("#score").textContent="النقاط: "+score;f={x:Math.floor(Math.random()*20)*20,y:Math.floor(Math.random()*20)*20}}else p.pop();x.fillStyle="#000";x.fillRect(0,0,400,400);x.fillStyle="#58a6ff";p.forEach(a=>x.fillRect(a.x,a.y,18,18));x.fillStyle="#f85149";x.fillRect(f.x,f.y,18,18)},110);
+}
+function tictactoe(){
+const e=document.querySelector("#game");let b=Array(9).fill(""),turn="X";e.innerHTML=`<div id="board" style="display:grid;grid-template-columns:repeat(3,80px);gap:6px;justify-content:center"></div><p id="msg">دورك: X</p>`;
+let board=e.querySelector("#board");function draw(){board.innerHTML=b.map((v,i)=>`<button style="height:80px;font-size:30px" onclick="window.tt(${i})">${v}</button>`).join("")}window.tt=i=>{if(b[i])return;b[i]="X";draw();if(win("X"))return document.querySelector("#msg").textContent="فزت! 🎉";if(b.every(Boolean))return document.querySelector("#msg").textContent="تعادل!";let a=b.map((v,i)=>v?null:i).filter(v=>v!==null);let j=a[Math.floor(Math.random()*a.length)];b[j]="O";draw();if(win("O"))document.querySelector("#msg").textContent="الكمبيوتر فاز 😅"};function win(z){return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(a=>a.every(i=>b[i]===z))}draw();
+}
+function memory(){
+const e=document.querySelector("#game"), emojis=["🍎","🚀","⚽","🐱","🎮","⭐","🍕","🔥"];let cards=[...emojis,...emojis].sort(()=>Math.random()-.5),open=[],done=0;
+e.innerHTML=`<div id="mem" style="display:grid;grid-template-columns:repeat(4,70px);gap:8px;justify-content:center"></div><p id="mm">المطابقات: 0/8</p>`;let m=e.querySelector("#mem");function draw(){m.innerHTML=cards.map((v,i)=>`<button style="height:70px;font-size:26px" onclick="window.mc(${i})">${open.includes(i)?v:"❓"}</button>`).join("")}window.mc=i=>{if(open.includes(i)||open.length===2)return;open.push(i);draw();if(open.length===2){if(cards[open[0]]===cards[open[1]]){done++;open=[];e.querySelector("#mm").textContent=`المطابقات: ${done}/8`;if(done===8)alert("فزت! 🎉")}else setTimeout(()=>{open=[];draw()},600)}};draw();
+}
+function aim(){
+const e=document.querySelector("#game");e.innerHTML=`<p id="as">الوقت: 30 ثانية | النقاط: 0</p><canvas id="a" width="500" height="350"></canvas>`;let c=e.querySelector("#a"),x=c.getContext("2d"),score=0,end=Date.now()+30000,target={x:100,y:100};function draw(){x.clearRect(0,0,500,350);x.beginPath();x.arc(target.x,target.y,25,0,7);x.strokeStyle="#fff";x.lineWidth=4;x.stroke();let t=Math.max(0,Math.ceil((end-Date.now())/1000));e.querySelector("#as").textContent=`الوقت: ${t} ثانية | النقاط: ${score}`;if(t===0)return alert("انتهى الوقت! نقاطك: "+score);requestAnimationFrame(draw)}c.onclick=ev=>{let r=c.getBoundingClientRect(),px=(ev.clientX-r.left)*500/r.width,py=(ev.clientY-r.top)*350/r.height;if((px-target.x)**2+(py-target.y)**2<625){score++;target={x:40+Math.random()*420,y:40+Math.random()*270}}};draw();
+}
+function breakout(){
+const e=document.querySelector("#game");e.innerHTML=`<canvas id="b" width="500" height="350"></canvas><p>حرّك المضرب باللمس أو الماوس.</p>`;let c=e.querySelector("#b"),x=c.getContext("2d"),px=210,ball={x:250,y:300,dx:3,dy:-3},br=[];for(let r=0;r<4;r++)for(let q=0;q<8;q++)br.push({x:q*62+2,y:r*25+20,on:1});c.onmousemove=ev=>{let r=c.getBoundingClientRect();px=(ev.clientX-r.left)*500/r.width-40};c.ontouchmove=ev=>{let r=c.getBoundingClientRect();px=(ev.touches[0].clientX-r.left)*500/r.width-40};function loop(){x.fillStyle="#000";x.fillRect(0,0,500,350);x.fillStyle="#58a6ff";br.forEach(z=>z.on&&x.fillRect(z.x,z.y,58,20));x.fillRect(px,330,80,10);x.beginPath();x.arc(ball.x,ball.y,7,0,7);x.fillStyle="#fff";x.fill();ball.x+=ball.dx;ball.y+=ball.dy;if(ball.x<7||ball.x>493)ball.dx*=-1;if(ball.y<7)ball.dy*=-1;if(ball.y>323&&ball.x>px&&ball.x<px+80)ball.dy=-Math.abs(ball.dy);br.forEach(z=>{if(z.on&&ball.x>z.x&&ball.x<z.x+58&&ball.y>z.y&&ball.y<z.y+20){z.on=0;ball.dy*=-1}});if(ball.y>360)return alert("انتهت اللعبة!");if(br.every(z=>!z.on))return alert("فزت! 🎉");requestAnimationFrame(loop)}loop();
+}
+function space(){
+const e=document.querySelector("#game");e.innerHTML=`<canvas id="s" width="500" height="350"></canvas><p>حرّك الماوس/إصبعك. اضغط لإطلاق النار.</p>`;let c=e.querySelector("#s"),x=c.getContext("2d"),ship={x:250,y:315},shots=[],enemies=[];for(let i=0;i<12;i++)enemies.push({x:30+i%6*85,y:40+Math.floor(i/6)*55});c.onmousemove=ev=>{let r=c.getBoundingClientRect();ship.x=(ev.clientX-r.left)*500/r.width};c.ontouchmove=ev=>{let r=c.getBoundingClientRect();ship.x=(ev.touches[0].clientX-r.left)*500/r.width};c.onclick=()=>shots.push({x:ship.x,y:305});function loop(){x.fillStyle="#000";x.fillRect(0,0,500,350);x.fillStyle="#58a6ff";x.fillRect(ship.x-18,315,36,20);x.fillStyle="#f85149";enemies.forEach(a=>x.fillRect(a.x-15,a.y,30,22));x.fillStyle="#fff";shots.forEach(a=>{a.y-=7;x.fillRect(a.x-2,a.y,4,10)});shots.forEach(a=>enemies.forEach(z=>{if(z.x-18<a.x&&a.x<z.x+18&&z.y<a.y&&a.y<z.y+22){z.y=-100;a.y=-100}}));if(enemies.some(z=>z.y>280))return alert("خسرت!");if(enemies.every(z=>z.y<0))return alert("فزت! 🎉");requestAnimationFrame(loop)}loop();
+}</script>
+</body>
+</html>
